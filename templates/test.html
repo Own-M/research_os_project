@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-slate-50 min-h-screen flex overflow-hidden font-sans">
+    
+    <!-- Sidebar: Integrated Supervisor Navigation -->
+    <aside class="w-72 bg-slate-900 text-slate-400 border-r border-slate-800 flex flex-col hidden lg:flex">
+        <div class="h-20 flex items-center px-8 border-b border-slate-800">
+            <i class="ph-fill ph-chalkboard-teacher text-blue-500 text-2xl mr-3"></i>
+            <span class="text-xl font-black text-white uppercase tracking-tighter">Mentor<span class="text-blue-500">OS</span></span>
+        </div>
+        <nav class="flex-1 p-6 space-y-2">
+            <a href="#" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-500/20 transition">
+                <i class="ph ph-stack text-xl mr-3"></i> Review Inbox
+            </a>
+            <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition">
+                <i class="ph ph-users-three text-xl mr-3"></i> Assigned Mentees
+            </a>
+            <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition">
+                <i class="ph ph-notebook text-xl mr-3"></i> Milestone Guide
+            </a>
+        </nav>
+        <div class="p-6 border-t border-slate-800">
+            <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-2xl">
+                <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold italic">
+                    {{ request.user.username|slice:":1" }}
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-white uppercase tracking-widest">{{ request.user.username }}</p>
+                    <p class="text-[9px] text-slate-500 font-bold uppercase">Lead Supervisor</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        
+        <!-- Header -->
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-10 shadow-sm z-10">
+            <div class="flex items-center">
+                <h1 class="text-xl font-black text-slate-900 uppercase tracking-tight">Review Intelligence Engine</h1>
+                <span class="ml-4 px-3 py-1 bg-amber-50 text-amber-600 text-[9px] font-black rounded-full uppercase tracking-widest border border-amber-100">8 Pending Reviews</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="p-3 bg-slate-50 rounded-xl text-slate-400 hover:text-blue-600 transition">
+                    <i class="ph ph-magnifying-glass text-xl"></i>
+                </button>
+                <div class="h-8 w-px bg-slate-200 mx-2"></div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cluster: STEM</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Body -->
+        <div class="flex-1 overflow-y-auto p-8 lg:p-12">
+            
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Assigned Students</p>
+                    <p class="text-4xl font-black text-slate-900">12</p>
+                </div>
+                <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Approved Papers</p>
+                    <p class="text-4xl font-black text-emerald-600">04</p>
+                </div>
+                <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Avg. Feedback Time</p>
+                    <p class="text-4xl font-black text-blue-600">1.2<span class="text-sm font-bold text-slate-300 ml-1 uppercase tracking-widest">Days</span></p>
+                </div>
+            </div>
+
+            <!-- Review List Container -->
+            <div class="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
+                <div class="px-10 py-8 bg-slate-50/50 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-widest">Research Submission Inbox</h3>
+                    <div class="flex gap-2">
+                        <span class="px-4 py-1 bg-white border border-slate-200 rounded-full text-[9px] font-black text-slate-400 uppercase tracking-widest italic">Sorted by Recency</span>
+                    </div>
+                </div>
+
+                <!-- Submission Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 bg-slate-50/30">
+                                <th class="px-10 py-6">Researcher</th>
+                                <th class="px-10 py-6">Current Milestone</th>
+                                <th class="px-10 py-6">Document Type</th>
+                                <th class="px-10 py-6">Status</th>
+                                <th class="px-10 py-6 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            <!-- Mock Row 1 -->
+                            <tr class="hover:bg-slate-50/50 transition-colors group">
+                                <td class="px-10 py-8">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center font-black text-slate-400">SA</div>
+                                        <div>
+                                            <p class="font-black text-slate-900 text-sm">Saiful Islam</p>
+                                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">ID: #RC-104</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <span class="text-xs font-bold text-slate-600">Stage 02: Literature Matrix</span>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ph ph-file-pdf text-rose-500 text-xl"></i>
+                                        <span class="text-xs font-bold text-slate-500">Draft_V2.pdf</span>
+                                    </div>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <span class="px-3 py-1 bg-amber-50 text-amber-600 rounded-lg text-[9px] font-black uppercase border border-amber-100 italic">Needs Review</span>
+                                </td>
+                                <td class="px-10 py-8 text-right">
+                                    <button class="px-6 py-3 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition shadow-lg">Open Console</button>
+                                </td>
+                            </tr>
+
+                            <!-- Mock Row 2 -->
+                            <tr class="hover:bg-slate-50/50 transition-colors group">
+                                <td class="px-10 py-8">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center font-black text-slate-400">SR</div>
+                                        <div>
+                                            <p class="font-black text-slate-900 text-sm">Sultana Razia</p>
+                                            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">ID: #RC-089</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <span class="text-xs font-bold text-slate-600">Stage 04: Analysis Script</span>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ph ph-file-js text-amber-500 text-xl"></i>
+                                        <span class="text-xs font-bold text-slate-500">model_v1.py</span>
+                                    </div>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-[9px] font-black uppercase border border-emerald-100">Review Complete</span>
+                                </td>
+                                <td class="px-10 py-8 text-right">
+                                    <button class="px-6 py-3 border border-slate-200 text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:text-blue-600 transition">View History</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Extra Scripts for Icons -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+{% endblock %}

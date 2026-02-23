@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-[#0F172A] min-h-screen flex items-center justify-center p-4 md:p-10 relative overflow-hidden">
+    <!-- background decorative elements -->
+    <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-600 rounded-full blur-[120px]"></div>
+    </div>
+
+    <div class="max-w-4xl w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden relative z-10 border border-white/20">
+        
+        <!-- Institutional Header -->
+        <div class="bg-slate-50 px-10 py-12 border-b border-slate-100 relative">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white">
+                            <i class="ph-fill ph-shield-check text-xl"></i>
+                        </div>
+                        <span class="text-xs font-black text-slate-400 uppercase tracking-[0.3em]">Registry Protocol</span>
+                    </div>
+                    <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter uppercase">Memorandum of <br/><span class="text-blue-600">Academic Integrity</span></h1>
+                </div>
+                <div class="text-left md:text-right">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Effective Session</p>
+                    <p class="text-sm font-bold text-slate-900 uppercase">Cohort 2026 Intake</p>
+                    <div class="mt-4 px-4 py-1.5 bg-blue-50 text-blue-700 rounded-full text-[9px] font-black uppercase tracking-widest inline-block border border-blue-100">
+                        Institutional Access Gate
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agreement Document Body -->
+        <div class="p-8 md:p-14">
+            <div class="bg-slate-50/50 rounded-[2rem] border border-slate-100 p-8 md:p-12 mb-10 h-[450px] overflow-y-auto custom-scrollbar shadow-inner relative">
+                
+                <div class="prose prose-slate max-w-none">
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-8">Declaration of Scholarship and Ethics</p>
+                    
+                    <div class="space-y-10">
+                        <!-- Clause 1 -->
+                        <section class="relative pl-8">
+                            <span class="absolute left-0 top-0 text-blue-600 font-black text-sm italic">01.</span>
+                            <h4 class="text-slate-900 font-black text-xs uppercase tracking-widest mb-3">Ownership & Authenticity</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed bn-text">
+                                আমি এর দ্বারা অঙ্গীকার করছি যে, Research OS ইনফ্রাস্ট্রাকচারের অধীনে আমার পরিচালিত সমস্ত গবেষণা এবং লিখিত ড্রাফট সম্পূর্ণ আমার নিজস্ব। আমি কোনো ধরনের ঘোস্ট-রাইটিং (Ghostwriting), সরাসরি প্লেজিয়ারিজম (Plagiarism), অথবা এআই দিয়ে জেনারেট করা টেক্সট সরাসরি কপি-পেস্ট করব না।
+                            </p>
+                        </section>
+
+                        <!-- Clause 2 -->
+                        <section class="relative pl-8">
+                            <span class="absolute left-0 top-0 text-blue-600 font-black text-sm italic">02.</span>
+                            <h4 class="text-slate-900 font-black text-xs uppercase tracking-widest mb-3">AI Augmentation Framework</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed bn-text">
+                                আমি সম্মত হচ্ছি যে, সিস্টেমে থাকা AI Research Assistant শুধুমাত্র পেপারের কন্টেক্সট বুঝতে, মেথডোলজি রিফাইন করতে এবং ব্যাকরণগত উন্নতির জন্য ব্যবহার করা হবে। গবেষণার মূল মেথডোলজিক্যাল ভিশন এবং অ্যানালিটিক্স আমার মস্তিষ্কজাত হতে হবে।
+                            </p>
+                        </section>
+
+                        <!-- Clause 3 -->
+                        <section class="relative pl-8">
+                            <span class="absolute left-0 top-0 text-blue-600 font-black text-sm italic">03.</span>
+                            <h4 class="text-slate-900 font-black text-xs uppercase tracking-widest mb-3">Rigor & Commitment</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed bn-text">
+                                আমি প্রতি সপ্তাহে কমপক্ষে ১৫-২০ ঘণ্টা সময় আমার নির্ধারিত রিসার্চ ক্লাস্টারে ব্যয় করার প্রতিশ্রুতি দিচ্ছি। লার্নিং মডিউল এবং সুপারভাইজরদের দেওয়া ডেডলাইন অমান্য করলে আমার ফেলোশিপ স্ট্যাটাস 'Suspened' হতে পারে।
+                            </p>
+                        </section>
+
+                        <!-- Clause 4 -->
+                        <section class="relative pl-8">
+                            <span class="absolute left-0 top-0 text-blue-600 font-black text-sm italic">04.</span>
+                            <h4 class="text-slate-900 font-black text-xs uppercase tracking-widest mb-3">Data Protection & Integrity</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed bn-text">
+                                গবেষণার কাজে প্রাপ্ত কোনো ডাটা ফ্যাব্রিকেশন করা যাবে না। এছাড়াও, আমার ক্লাস্টারের অন্য গবেষকদের কাজের গোপনীয়তা বজায় রাখা এবং বুদ্ধিবৃত্তিক সম্পদ (Intellectual Property) সুরক্ষা করা আমার নৈতিক দায়িত্ব।
+                            </p>
+                        </section>
+
+                        <!-- Final Warning -->
+                        <div class="mt-12 p-6 bg-rose-50 border border-rose-100 rounded-2xl">
+                            <p class="text-[10px] text-rose-600 font-black uppercase tracking-widest flex items-center gap-2">
+                                <i class="ph-fill ph-warning"></i> Enforcement Clause
+                            </p>
+                            <p class="mt-2 text-xs text-rose-500 font-medium leading-relaxed italic">
+                                এই অঙ্গীকারনামার যেকোনো ধারা লঙ্ঘন করলে কোনো প্রকার ফি রিফান্ড ছাড়াই ফেলোশিপ এবং সার্টিফিকেশন বাতিল করার পূর্ণ অধিকার Research OS Academy সংরক্ষণ করে।
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Area -->
+            <form hx-post="{% url 'workflow:esign_ethics_agreement' %}" class="space-y-8">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
+                    <div class="space-y-4">
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="checkbox" required class="w-6 h-6 rounded-lg border-slate-200 text-blue-600 focus:ring-blue-500 transition">
+                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest group-hover:text-slate-900 transition">I execute this deed of integrity</span>
+                        </label>
+                        <div class="relative group">
+                            <span class="absolute left-5 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-300 uppercase tracking-widest pointer-events-none group-focus-within:opacity-0 transition-opacity">Digital Signature / Full Name</span>
+                            <input type="text" required name="full_name" class="w-full pl-6 pr-6 py-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:bg-white focus:border-blue-600 focus:outline-none transition-all font-bold text-slate-900 text-sm">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-5 bg-slate-900 text-white rounded-2xl font-black text-[11px] uppercase tracking-[0.4em] shadow-xl shadow-slate-900/20 hover:bg-blue-600 transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+                        Accept & Access Dashboard <i class="ph ph-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Institutional Footer -->
+        <div class="bg-slate-50 px-10 py-6 text-center border-t border-slate-100">
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.6em]">Research OS Academy | Institutional Infrastructure 2026</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Premium scrollbar for the agreement box */
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #635bff; }
+    
+    .bn-text { font-family: 'Noto Sans Bengali', sans-serif; }
+</style>
+
+<!-- Phosphor Icons -->
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto p-4 md:p-8">
+    <!-- Breadcrumb Navigation with Namespace -->
+    <nav class="text-sm mb-6 text-gray-500">
+        <a href="{% url 'papers:dashboard' %}" class="hover:text-blue-600 transition">Dashboard</a> / 
+        <span class="text-gray-800 font-medium">Paper Detail</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content Column -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Paper Header & Summary -->
+            <div class="bg-white shadow-sm border border-gray-200 rounded-xl p-6">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ paper.title }}</h1>
+                
+                <div class="flex items-center space-x-4 mb-6 text-sm text-gray-500">
+                    <span><strong>Uploaded:</strong> {{ paper.uploaded_at|date:"M d, Y" }}</span>
+                    <span class="flex items-center">
+                        <span class="w-2.5 h-2.5 rounded-full {% if paper.is_processed %}bg-green-500{% else %}bg-yellow-500 animate-pulse{% endif %} mr-2"></span>
+                        {{ paper.is_processed|yesno:"Processed,Processing AI Summary..." }}
+                    </span>
+                </div>
+
+                <hr class="my-6 border-gray-100">
+
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Research Summary & Insights</h2>
+                
+                <div id="paper-summary" class="prose max-w-none text-gray-700 leading-relaxed bg-gray-50 p-6 rounded-lg border border-gray-100 whitespace-pre-wrap">
+                    {% if paper.summary %}
+                        {{ paper.summary }}
+                    {% else %}
+                        <p class="italic text-gray-400">AI analyze korche. Ektu opekkha korun...</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- AI Chat Section -->
+            <div class="bg-white shadow-sm border border-gray-200 rounded-xl p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                    </svg>
+                    Chat with this Paper
+                </h2>
+                
+                <div id="chat-window" class="h-80 overflow-y-auto mb-4 p-4 bg-gray-50 rounded-lg border border-gray-100 space-y-4 text-gray-800">
+                    <div class="text-sm text-gray-500 italic">I've analyzed this research. Ask me anything!</div>
+                </div>
+
+                <div class="flex space-x-2">
+                    <input type="text" id="chat-input" placeholder="Ask about methodology or results..." 
+                           class="flex-1 border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                    <!-- Dynamic URL mapping will be handled by fetch -->
+                    <button onclick="sendMessage('{{ paper.id }}')" id="send-btn" 
+                            class="bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition font-bold shadow-md disabled:opacity-50">
+                        Ask AI
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1">
+            <div class="bg-white shadow-sm border border-gray-200 rounded-xl p-6 sticky top-24">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">Actions & Tools</h3>
+                
+                <div class="space-y-4">
+                    <a href="{{ paper.file.url }}" target="_blank" class="flex items-center justify-center w-full bg-gray-800 text-white px-4 py-3 rounded-xl font-semibold hover:bg-gray-900 transition shadow-sm">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        View PDF
+                    </a>
+
+                    <div class="pt-6 border-t border-gray-100">
+                        <p class="text-xs font-bold text-gray-400 mb-4 uppercase tracking-widest">Citations</p>
+                        <div class="grid grid-cols-1 gap-3">
+                            <button onclick="copyCitation('apa')" class="flex items-center justify-between w-full px-4 py-3 bg-blue-50 text-blue-700 rounded-xl hover:bg-blue-100 transition border border-blue-100 font-medium text-xs">Copy APA</button>
+                            <button onclick="copyCitation('mla')" class="flex items-center justify-between w-full px-4 py-3 bg-green-50 text-green-700 rounded-xl hover:bg-green-100 transition border border-green-100 font-medium text-xs">Copy MLA</button>
+                            <button onclick="copyCitation('bibtex')" class="flex items-center justify-between w-full px-4 py-3 bg-purple-50 text-purple-700 rounded-xl hover:bg-purple-100 transition border border-purple-100 font-medium text-xs">Copy BibTeX</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="copy-toast" class="fixed bottom-8 right-8 bg-gray-900 text-white px-6 py-3 rounded-2xl shadow-2xl transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none">
+    Citation copied!
+</div>
+
+<script>
+async function sendMessage(paperId) {
+    const chatInput = document.getElementById('chat-input');
+    const chatWindow = document.getElementById('chat-window');
+    const sendBtn = document.getElementById('send-btn');
+    const message = chatInput.value.trim();
+    
+    if (message === "") return;
+
+    chatWindow.innerHTML += `<div class="flex justify-end"><div class="bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none max-w-sm shadow-md">${message}</div></div>`;
+    chatInput.value = "";
+    sendBtn.disabled = true;
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+    const aiId = 'ai-' + Date.now();
+    chatWindow.innerHTML += `<div class="flex justify-start"><div id="${aiId}" class="bg-white border border-gray-200 text-gray-800 p-4 rounded-2xl rounded-tl-none max-w-sm shadow-sm animate-pulse italic text-sm">AI analysis cholche...</div></div>`;
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    
+    try {
+        // Dynamic endpoint logic
+        const response = await fetch(`/paper/${paperId}/chat/`, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}' 
+            },
+            body: JSON.stringify({ message: message })
+        });
+        
+        const data = await response.json();
+        const aiDiv = document.getElementById(aiId);
+        if (aiDiv) {
+            aiDiv.classList.remove('animate-pulse', 'italic', 'text-sm');
+            if (data.status === 'success') {
+                aiDiv.innerText = data.response;
+            } else {
+                aiDiv.innerText = "Error: " + data.message;
+                aiDiv.classList.add('text-red-500');
+            }
+        }
+    } catch (e) {
+        const aiDiv = document.getElementById(aiId);
+        if (aiDiv) {
+            aiDiv.classList.remove('animate-pulse', 'italic', 'text-sm');
+            aiDiv.innerText = "Connection fail hoyeche.";
+            aiDiv.classList.add('text-red-500');
+        }
+    } finally {
+        sendBtn.disabled = false;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+}
+
+function copyCitation(format) {
+    const summaryText = document.getElementById('paper-summary').innerText;
+    const regexMap = {
+        'apa': /\[APA\]:\s*(.*)/i,
+        'mla': /\[MLA\]:\s*(.*)/i,
+        'bibtex': /\[BIBTEX\]:\s*([\s\S]*?)(?=\n\n|\n\[|$)/i
+    };
+    const match = summaryText.match(regexMap[format]);
+    if (match && match[1]) {
+        navigator.clipboard.writeText(match[1].trim()).then(() => showToast(format));
+    } else {
+        alert("Citation ekhono ready hoyni.");
+    }
+}
+
+function showToast(format) {
+    const toast = document.getElementById('copy-toast');
+    toast.innerText = format.toUpperCase() + " Citation copied!";
+    toast.classList.remove('translate-y-32', 'opacity-0');
+    setTimeout(() => toast.classList.add('translate-y-32', 'opacity-0'), 3000);
+}
+
+document.getElementById('chat-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage('{{ paper.id }}');
+});
+</script>
+{% endblock %}

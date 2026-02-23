@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stage 1: Foundation LMS | Research OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-slate-50 p-6 md:p-12 font-sans selection:bg-blue-100">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-12 border-b border-slate-200 pb-8 flex flex-col md:flex-row justify-between items-end">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 uppercase tracking-tighter">Foundation Learning</h1>
+                <p class="text-slate-500 font-medium italic mt-2">Master the basics and pass the knowledge gate.</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-blue-600 text-white px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+                Tier 1 Status: Active
+            </div>
+        </header>
+
+        <div class="space-y-16">
+            {% for module in modules %}
+            <div class="bg-white p-10 rounded-[3rem] shadow-2xl shadow-slate-200/50 border border-slate-100 transition-all hover:border-blue-200">
+                <div class="flex items-center mb-8">
+                    <span class="w-12 h-12 bg-slate-900 text-white flex items-center justify-center rounded-2xl font-black text-lg mr-5 shadow-lg">{{ module.order }}</span>
+                    <h2 class="text-2xl font-black text-slate-900 tracking-tight uppercase">{{ module.title }}</h2>
+                </div>
+                
+                <!-- Video Container -->
+                <div class="aspect-video bg-slate-900 rounded-[2.5rem] mb-10 overflow-hidden shadow-inner relative group">
+                    <iframe class="w-full h-full" src="{{ module.video_url }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <!-- Assessment Section (Database Linked) -->
+                <div class="mt-12 space-y-8 bg-slate-50 p-8 rounded-[2rem] border border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">Module Assessment</h3>
+                        <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase">{{ module.questions.count }} Questions</span>
+                    </div>
+
+                    {% for q in module.questions.all %}
+                    <div class="space-y-4">
+                        <p class="font-bold text-slate-800 text-base leading-relaxed">{{ forloop.counter }}. {{ q.question_text }}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="p-4 bg-white border-2 border-slate-100 rounded-2xl flex items-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all group">
+                                <input type="radio" name="q_{{q.id}}" value="A" class="w-5 h-5 text-blue-600 focus:ring-blue-500 border-slate-300">
+                                <span class="ml-4 text-sm font-bold text-slate-600 group-hover:text-blue-700 uppercase">{{ q.option_a }}</span>
+                            </label>
+                            <label class="p-4 bg-white border-2 border-slate-100 rounded-2xl flex items-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all group">
+                                <input type="radio" name="q_{{q.id}}" value="B" class="w-5 h-5 text-blue-600 focus:ring-blue-500 border-slate-300">
+                                <span class="ml-4 text-sm font-bold text-slate-600 group-hover:text-blue-700 uppercase">{{ q.option_b }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="py-6 text-center">
+                        <i class="ph ph-mask-happy text-3xl text-slate-300 mb-2"></i>
+                        <p class="text-xs text-slate-400 italic">No assessment required for this module.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Master Submission Logic -->
+        <div class="mt-20 bg-slate-900 text-white p-16 rounded-[4rem] text-center shadow-3xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl -mr-32 -mt-32 group-hover:bg-blue-600/20 transition-all"></div>
+            
+            <h2 class="text-3xl font-black mb-4 uppercase tracking-tighter italic">Milestone Validation</h2>
+            <p class="text-slate-400 mb-10 max-w-md mx-auto text-sm font-medium">By submitting, you confirm that you have mastered the foundation concepts. Passing unlocks Stage 2: Proposal Development.</p>
+            
+            <form hx-post="{% url 'workflow:api_submit_quiz' %}" hx-target="#quiz-res" class="relative z-10">
+                {% csrf_token %}
+                <button type="submit" class="px-14 py-6 bg-blue-600 hover:bg-white hover:text-blue-600 text-white font-black rounded-3xl transition-all shadow-2xl shadow-blue-500/20 uppercase tracking-widest text-xs transform hover:-translate-y-1">
+                    Unlock Proposal Workspace <i class="ph ph-rocket-launch ml-2"></i>
+                </button>
+            </form>
+            <div id="quiz-res" class="mt-8"></div>
+        </div>
+
+        <footer class="mt-20 text-center pb-10">
+            <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em]">Research OS Infrastructure &copy; 2026</p>
+        </footer>
+    </div>
+</body>
+</html>

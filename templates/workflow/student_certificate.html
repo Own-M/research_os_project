@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Completion Certificate | Research OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            body { background: white; padding: 0; }
+            .cert-border { border-width: 15px !important; }
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .serif { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4 md:p-8">
+
+    <!-- Certificate Container -->
+    <div class="max-w-5xl w-full bg-white p-4 md:p-12 relative shadow-2xl overflow-hidden cert-border border-[20px] border-double border-slate-900">
+        
+        <!-- Decorative Corners -->
+        <div class="absolute top-0 left-0 w-32 h-32 border-t-8 border-l-8 border-blue-600 m-4"></div>
+        <div class="absolute bottom-0 right-0 w-32 h-32 border-b-8 border-r-8 border-blue-600 m-4"></div>
+
+        <!-- Watermark -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+            <i class="ph-fill ph-flask text-[40rem]"></i>
+        </div>
+
+        <div class="relative z-10 text-center">
+            <!-- Header -->
+            <div class="mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-900 rounded-3xl mb-6 shadow-xl">
+                    <span class="text-blue-500 font-black text-3xl italic">R<span class="text-white">OS</span></span>
+                </div>
+                <h3 class="text-xs font-black text-blue-600 uppercase tracking-[0.5em] mb-2">Research Operating System</h3>
+                <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Academic Infrastructure South Asia</h4>
+            </div>
+
+            <h1 class="serif text-5xl md:text-7xl text-slate-900 mb-8 tracking-tight">Certificate of Achievement</h1>
+            
+            <p class="text-slate-500 font-medium text-lg mb-10">This is to certify that the researcher</p>
+
+            <!-- Student Name -->
+            <div class="mb-10">
+                <h2 class="serif text-4xl md:text-5xl text-blue-700 border-b-2 border-slate-200 inline-block px-12 pb-2">
+                    {{ student.user.get_full_name|default:student.user.username }}
+                </h2>
+            </div>
+
+            <p class="text-slate-600 max-w-2xl mx-auto leading-relaxed mb-16 px-6">
+                Has successfully completed all five rigorous stages of the research workflow, demonstrating exceptional proficiency in 
+                <span class="font-bold text-slate-800 uppercase tracking-tighter italic">"{{ student.cluster.theme|default:'Advanced Methodology' }}"</span>. 
+                This milestone signifies technical mastery and academic integrity within the Research OS framework.
+            </p>
+
+            <!-- Bottom Metadata -->
+            <div class="flex flex-col md:row justify-between items-center px-10 gap-12">
+                <div class="text-center">
+                    <p class="text-sm font-black text-slate-900 uppercase tracking-widest">{{ date|date:"M d, Y" }}</p>
+                    <div class="w-48 h-[1px] bg-slate-300 my-2"></div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Date of Graduation</p>
+                </div>
+
+                <!-- Verification QR (Mock) -->
+                <div class="w-24 h-24 border-2 border-slate-100 p-2 rounded-xl bg-slate-50">
+                    <div class="w-full h-full bg-slate-200 rounded flex items-center justify-center">
+                        <span class="text-[8px] font-black text-slate-400 uppercase text-center">Verified Artifact</span>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="mb-2">
+                        <span class="serif text-2xl italic font-bold text-slate-800">Academic Board</span>
+                    </div>
+                    <div class="w-48 h-[1px] bg-slate-300 my-2"></div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Director of Operations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="fixed bottom-10 left-1/2 -translate-x-1/2 flex gap-4 no-print">
+        <button onclick="window.print()" class="px-8 py-4 bg-slate-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl hover:bg-blue-600 transition-all">
+            Download PDF
+        </button>
+        <a href="/" class="px-8 py-4 bg-white text-slate-900 border border-slate-200 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-slate-50 transition-all">
+            Back to Dashboard
+        </a>
+    </div>
+
+</body>
+</html>

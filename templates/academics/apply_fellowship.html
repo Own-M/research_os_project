@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F8FAFC] py-20 px-6">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header -->
+        <div class="text-center mb-16">
+            <h1 class="text-4xl font-black text-slate-900 tracking-tight uppercase mb-4">Fellowship Application</h1>
+            <p class="text-slate-500 font-medium italic">Join the Elite Research Cohort 2026. Process starts here.</p>
+        </div>
+
+        <!-- Form Steps Indicator -->
+        <div class="flex justify-between mb-12 relative px-4">
+            <div class="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200 -z-10 -translate-y-1/2"></div>
+            <div class="step-node w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg" id="step-1-node">1</div>
+            <div class="step-node w-10 h-10 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center font-bold" id="step-2-node">2</div>
+            <div class="step-node w-10 h-10 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center font-bold" id="step-3-node">3</div>
+        </div>
+
+        <form id="fellowshipForm" method="POST" class="space-y-12">
+            {% csrf_token %}
+            
+            <!-- Step 1: Profile -->
+            <div id="step-1" class="form-step space-y-8">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-black text-slate-900 uppercase tracking-tight mb-8">Section A: Primary Profile</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <input type="text" name="full_name" placeholder="Full Academic Name" required class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 text-sm outline-none focus:ring-4 focus:ring-blue-600/10">
+                        <input type="email" name="email" placeholder="Institutional Email" required class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 text-sm outline-none">
+                        <input type="text" name="university" placeholder="Current University" required class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 text-sm outline-none">
+                        <input type="text" name="department" placeholder="Department / Field" required class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 text-sm outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="nextStep(2)" class="px-10 py-4 bg-slate-900 text-white font-black rounded-2xl text-[10px] uppercase tracking-widest hover:bg-blue-600 transition shadow-lg">Next: Research Context</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Research Vision -->
+            <div id="step-2" class="form-step hidden space-y-8">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-black text-slate-900 uppercase tracking-tight mb-8">Section B: Methodology & Vision</h3>
+                    <div class="space-y-6">
+                        <input type="text" name="theme" placeholder="Research Theme (e.g. Public Health, AI Ethics)" required class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 text-sm outline-none">
+                        <textarea name="question" placeholder="Proposed Research Question / Idea..." rows="4" required class="w-full bg-slate-50 border-none rounded-[2rem] px-6 py-6 text-sm outline-none"></textarea>
+                        <textarea name="writing_sample" placeholder="Academic Writing Sample (500-800 words)..." rows="6" required class="w-full bg-slate-50 border-none rounded-[2rem] px-6 py-6 text-sm outline-none"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-between">
+                    <button type="button" onclick="nextStep(1)" class="text-slate-400 font-bold uppercase text-[10px] tracking-widest hover:text-slate-900">Go Back</button>
+                    <button type="button" onclick="nextStep(3)" class="px-10 py-4 bg-slate-900 text-white font-black rounded-2xl text-[10px] uppercase tracking-widest hover:bg-blue-600 transition shadow-lg">Next: Final Commitment</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Commitment -->
+            <div id="step-3" class="form-step hidden space-y-8">
+                <div class="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-black text-slate-900 uppercase tracking-tight mb-8">Section C: Commitment Gating</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4 bg-slate-50 p-6 rounded-2xl">
+                            <input type="number" name="commitment" placeholder="10" required class="w-20 bg-white border border-slate-200 rounded-xl px-4 py-2 text-center outline-none">
+                            <span class="text-sm font-bold text-slate-600 uppercase tracking-tight">Hours Weekly Commitment</span>
+                        </div>
+                        <div class="space-y-4">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" required class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600">
+                                <span class="text-sm text-slate-500 font-medium group-hover:text-slate-900 transition">I understand this is a supervised program, not a thesis service.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" required class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600">
+                                <span class="text-sm text-slate-500 font-medium group-hover:text-slate-900 transition">I agree to strict data integrity and research ethics policies.</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center">
+                    <button type="button" onclick="nextStep(2)" class="text-slate-400 font-bold uppercase text-[10px] tracking-widest hover:text-slate-900">Go Back</button>
+                    <button type="submit" class="px-14 py-5 bg-blue-600 text-white font-black rounded-3xl text-xs uppercase tracking-[0.2em] hover:bg-slate-900 transition-all shadow-2xl shadow-blue-500/20">Submit Application</button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function nextStep(step) {
+        document.querySelectorAll('.form-step').forEach(el => el.classList.add('hidden'));
+        document.getElementById('step-' + step).classList.remove('hidden');
+        
+        // Update Indicators
+        document.querySelectorAll('.step-node').forEach((node, index) => {
+            if (index + 1 < step) {
+                node.className = "step-node w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-lg";
+                node.innerHTML = "✓";
+            } else if (index + 1 == step) {
+                node.className = "step-node w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg";
+                node.innerHTML = step;
+            } else {
+                node.className = "step-node w-10 h-10 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center font-bold";
+                node.innerHTML = index + 1;
+            }
+        });
+        window.scrollTo(0, 0);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Researcher Workspace | Research OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-72 bg-slate-900 text-slate-300 flex flex-col hidden md:flex">
+        <div class="h-20 flex items-center px-8 border-b border-slate-800">
+            <i class="ph-fill ph-flask text-blue-500 text-3xl mr-3"></i>
+            <span class="text-xl font-black text-white uppercase tracking-tighter">Research<span class="text-blue-500">OS</span></span>
+        </div>
+        
+        <nav class="flex-1 p-6 space-y-2">
+            <a href="{% url 'workflow:student_dashboard' %}" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-500/20">
+                <i class="ph ph-squares-four text-xl mr-3"></i> Dashboard
+            </a>
+            <a href="{% url 'papers:dashboard' %}" class="flex items-center px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl transition">
+                <i class="ph ph-file-pdf text-xl mr-3"></i> AI Research Library
+            </a>
+            <a href="{% url 'workflow:lms_foundation' %}" class="flex items-center px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl transition">
+                <i class="ph ph-book-open-text text-xl mr-3"></i> Learning LMS
+            </a>
+        </nav>
+
+        <div class="p-6 border-t border-slate-800 bg-slate-950">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-3 border border-slate-700 text-xs font-bold text-slate-500 rounded-xl hover:text-red-400 transition-all uppercase tracking-widest">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 z-10 shadow-sm">
+            <h1 class="text-xl font-black text-slate-900 uppercase tracking-tighter italic">Researcher Console</h1>
+            
+            {% if is_graduated %}
+            <a href="{% url 'workflow:download_certificate' %}" class="bg-amber-100 text-amber-700 px-6 py-2 rounded-full text-[10px] font-black border border-amber-200 uppercase tracking-widest animate-bounce flex items-center">
+                <i class="ph-fill ph-medal mr-2 text-sm"></i> Download Certificate
+            </a>
+            {% endif %}
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8">
+            
+            <!-- Milestone Tracker Grid (Existing) -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-12">
+                {% for stage in all_stages %}
+                <div class="{% if student.current_stage == stage.order_sequence %}bg-white border-2 border-blue-600 shadow-2xl scale-[1.02]{% elif student.current_stage > stage.order_sequence %}bg-white border border-emerald-100 opacity-80{% else %}bg-slate-100 border border-slate-200 opacity-60{% endif %} rounded-[2.5rem] p-8 flex flex-col justify-between transition-all duration-300 min-h-[200px]">
+                    <div>
+                        <div class="w-10 h-10 {% if student.current_stage >= stage.order_sequence %}bg-blue-50 text-blue-600{% else %}bg-slate-200 text-slate-400{% endif %} rounded-2xl flex items-center justify-center mb-4">
+                            <i class="{% if student.current_stage > stage.order_sequence %}ph-fill ph-check-circle text-emerald-500{% elif student.current_stage == stage.order_sequence %}ph-fill ph-lightning{% else %}ph-fill ph-lock{% endif %} text-xl"></i>
+                        </div>
+                        <h4 class="font-black text-slate-900 text-[10px] uppercase tracking-widest">{{ stage.name }}</h4>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- NEW: AI Analyzed Papers (Integration of our feature) -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xs font-black text-slate-400 uppercase tracking-[0.3em]">AI Research Library</h2>
+                        <a href="{% url 'papers:upload_paper' %}" class="text-[10px] font-bold text-blue-600 uppercase border border-blue-600 px-3 py-1 rounded-full hover:bg-blue-600 hover:text-white transition">Upload New PDF</a>
+                    </div>
+
+                    <div class="bg-white rounded-[2rem] border border-slate-200 overflow-hidden shadow-sm">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-100">
+                                <tr class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <th class="px-6 py-4">Title</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                {% for paper in ai_papers %}
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center">
+                                            <i class="ph ph-file-pdf text-rose-500 text-xl mr-3"></i>
+                                            <span class="text-sm font-bold text-slate-700 truncate max-w-[200px]">{{ paper.title }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {% if paper.is_processed %}
+                                        <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-[9px] font-black rounded-lg uppercase tracking-tighter">Analyzed</span>
+                                        {% else %}
+                                        <span class="px-2 py-1 bg-amber-100 text-amber-700 text-[9px] font-black rounded-lg uppercase tracking-tighter animate-pulse">Processing</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <a href="{% url 'papers:paper_detail' paper.id %}" class="text-blue-600 font-black text-[10px] uppercase tracking-widest hover:underline">View AI Insights</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="px-6 py-10 text-center text-slate-400 text-xs italic">No AI analyzed papers found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar: Quick Actions -->
+                <div class="space-y-6">
+                    <div class="bg-slate-900 rounded-[3rem] p-8 text-white shadow-2xl relative overflow-hidden">
+                        <h3 class="text-sm font-black uppercase tracking-widest mb-4">Quick Submit</h3>
+                        <p class="text-slate-400 text-xs mb-6 font-medium leading-relaxed">Submit your research artifact for stage review.</p>
+                        
+                        <form hx-post="{% url 'workflow:htmx_submit_proposal' %}" 
+                              hx-encoding="multipart/form-data"
+                              hx-target="#upload-status"
+                              hx-swap="innerHTML"
+                              onsubmit="setTimeout(() => this.reset(), 100)"
+                              class="space-y-4">
+                            {% csrf_token %}
+                            <input type="file" name="artifact_file" required class="block w-full text-[10px] text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+                            <button type="submit" class="w-full py-4 bg-white text-slate-900 font-black rounded-2xl text-[10px] uppercase tracking-widest">Initiate Review</button>
+                        </form>
+                        <div id="upload-status" class="mt-4"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</body>
+</html>

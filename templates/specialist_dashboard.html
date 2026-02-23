@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specialist Console | Research OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-[#0F172A] font-sans text-slate-400 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-950 border-r border-slate-800 flex flex-col hidden md:flex">
+        <div class="h-20 flex items-center px-6 border-b border-slate-800/50">
+            <i class="ph-fill ph-shield-star text-blue-500 text-3xl mr-3"></i>
+            <span class="text-xl font-black text-white uppercase tracking-tighter italic">Specialist<span class="text-blue-500">OS</span></span>
+        </div>
+        <nav class="flex-1 p-6 space-y-2">
+            <a href="{% url 'workflow:specialist_dashboard' %}" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-2xl font-black shadow-lg shadow-blue-500/10 uppercase text-[10px] tracking-widest">
+                <i class="ph ph-lightning text-lg mr-3"></i> Technical Queue
+            </a>
+            <p class="text-[9px] font-black text-slate-600 uppercase tracking-widest pt-6 px-2 mb-2">Workspace</p>
+            <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition text-[10px] font-black uppercase tracking-widest">
+                <i class="ph ph-scroll text-lg mr-3 opacity-50"></i> Rubric Library
+            </a>
+            <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition text-[10px] font-black uppercase tracking-widest">
+                <i class="ph ph-chart-bar text-lg mr-3 opacity-50"></i> Impact Metrics
+            </a>
+        </nav>
+        <div class="p-6 border-t border-slate-800 bg-slate-950/50">
+            <div class="flex items-center mb-4">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center font-bold text-xs text-blue-400 border border-blue-500/20 uppercase">
+                    {{ request.user.username|slice:":1" }}
+                </div>
+                <div class="ml-3 truncate">
+                    <p class="text-xs font-bold text-white uppercase tracking-tight">{{ request.user.username }}</p>
+                </div>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="w-full text-left text-[9px] font-black text-slate-500 hover:text-red-400 uppercase tracking-widest transition">Sign Out Account</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-slate-900">
+        <!-- Dashboard Header -->
+        <header class="h-20 bg-slate-900/80 backdrop-blur-xl border-b border-slate-800 flex items-center justify-between px-10 z-10 sticky top-0">
+            <div class="flex items-center">
+                <h1 class="text-sm font-black text-white uppercase tracking-[0.25em]">Technical Evaluation Hub</h1>
+                <div class="ml-6 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse mr-2"></span>
+                    <span class="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Specialist Online</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-10 flex flex-col lg:flex-row gap-10">
+            <!-- Left Column: The Queue -->
+            <div class="lg:w-[400px] space-y-6">
+                <div class="flex justify-between items-center px-2">
+                    <h2 class="text-[11px] font-black text-slate-500 uppercase tracking-widest">Review Pipeline ({{ queue.count }})</h2>
+                </div>
+
+                <div class="space-y-4">
+                    {% for sub in queue %}
+                    <div hx-get="{% url 'workflow:htmx_load_review' sub.id %}" 
+                         hx-target="#review-engine" 
+                         hx-indicator="#loading-overlay"
+                         class="p-6 bg-slate-800/40 border border-slate-800 rounded-[2.5rem] cursor-pointer hover:border-blue-500/40 hover:bg-slate-800/60 transition-all group active:scale-[0.98] shadow-sm">
+                        
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-[9px] font-black text-blue-400 bg-blue-400/10 px-3 py-1 rounded-full uppercase border border-blue-400/20">{{ sub.stage.name }}</span>
+                            <span class="text-[8px] font-bold text-slate-600 uppercase italic">{{ sub.submitted_at|timesince }} ago</span>
+                        </div>
+                        
+                        <h3 class="text-white font-black uppercase tracking-tight group-hover:text-blue-400 transition-colors">{{ sub.student.user.username }}</h3>
+                        
+                        <div class="mt-4 flex items-center text-[10px] text-slate-500 font-bold uppercase tracking-tighter">
+                            <i class="ph ph-file-pdf mr-2 text-blue-500 text-lg"></i> Artifact Version v{{ sub.version }}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-24 bg-slate-800/20 rounded-[3rem] border border-dashed border-slate-800 shadow-inner">
+                        <i class="ph ph-tray text-5xl mb-4 text-slate-700"></i>
+                        <p class="text-[10px] font-black text-slate-600 uppercase tracking-widest leading-loose">Queue is currently clear.<br>Ready for new assignments.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Column: Evaluation Engine -->
+            <div class="flex-1 bg-slate-800/20 rounded-[4rem] border border-slate-800/50 relative min-h-[600px] flex items-center justify-center overflow-hidden">
+                
+                <!-- Loading Overlay -->
+                <div id="loading-overlay" class="htmx-indicator absolute inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center flex-col">
+                    <i class="ph ph-spinner-gap text-5xl text-blue-500 animate-spin mb-4"></i>
+                    <p class="text-[10px] font-black text-white uppercase tracking-widest">Loading Technical Artifact...</p>
+                </div>
+
+                <div id="review-engine" class="w-full h-full flex items-center justify-center">
+                    <!-- Idle State Placeholder -->
+                    <div class="text-center max-w-sm px-10 animate-in fade-in duration-700">
+                        <div class="w-24 h-24 bg-slate-800 rounded-[2.5rem] flex items-center justify-center mx-auto mb-10 border border-slate-700 shadow-2xl relative">
+                            <i class="ph ph-magnifying-glass text-4xl text-slate-500"></i>
+                            <div class="absolute -right-2 -bottom-2 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center border-4 border-slate-900">
+                                <i class="ph ph-check text-white text-xs font-black"></i>
+                            </div>
+                        </div>
+                        <h2 class="text-white font-black uppercase tracking-tighter text-xl mb-4">Select Researcher</h2>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-bold leading-relaxed">
+                            Pick an artifact from the technical queue to begin methodology or writing verification.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request.htmx-indicator { display: flex; }
+        .htmx-request .htmx-indicator { display: flex; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+    </style>
+
+</body>
+</html>

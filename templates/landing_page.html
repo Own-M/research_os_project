@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Research Cohort | Institutional Research OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <a href="{% url 'login' %}" class="...">Portal</a>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --bg-base: #ffffff;
+            --bg-sub: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .grid-pattern {
+            background-image: radial-gradient(var(--border) 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+        }
+
+        .section-tag {
+            background: rgba(37, 99, 235, 0.08);
+            color: #2563eb;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border: 1px solid rgba(37, 99, 235, 0.1);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .float-anim { animation: float 4s ease-in-out infinite; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .node-glow {
+            position: absolute;
+            inset: -4px;
+            background: var(--accent);
+            filter: blur(8px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: inherit;
+            z-index: -1;
+        }
+
+        .active .node-glow { opacity: 0.4; }
+
+        .terminal-window {
+            background: #020617;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.4);
+        }
+
+        .bn-text { font-family: 'Noto Sans Bengali', sans-serif; }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 25px 50px -12px rgba(37, 99, 235, 0.1);
+        }
+
+        .marquee-container {
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: #0f172a;
+            color: white;
+            padding: 16px 28px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            transform: translateY(150px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.show { transform: translateY(0); }
+
+        .faq-item { border-bottom: 1px solid var(--border); }
+        .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .faq-item.active .faq-content { max-height: 200px; margin-bottom: 24px; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .floating-apply {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+        .floating-apply.visible {
+            opacity: 1;
+            pointer-events: auto;
+            bottom: 30px;
+        }
+
+        /* Expertise Interactive Card Styles */
+        .expertise-card {
+            height: 280px;
+            perspective: 1000px;
+        }
+        .expertise-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+        .expertise-card:hover .expertise-card-inner {
+            transform: rotateY(180deg);
+        }
+        .expertise-card-front, .expertise-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .expertise-card-back {
+            transform: rotateY(180deg);
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+        }
+        .expertise-card-front {
+            border: 2px solid #f1f5f9;
+            background: white;
+        }
+        .expertise-card:hover .expertise-card-front {
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="grid-pattern"></div>
+    <div id="toast" class="toast">Action logged successfully.</div>
+    
+    <!-- Floating Apply Button for Desktop -->
+    <div id="floating-cta" class="floating-apply">
+        <a href="#apply" class="px-8 py-4 bg-blue-600 text-white font-black rounded-full shadow-2xl shadow-blue-400/40 hover:bg-blue-700 transition-all flex items-center space-x-3 text-xs uppercase tracking-[0.2em]">
+            <span>Initiate Application</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </a>
+    </div>
+
+    <!-- Navigation -->
+    <header class="glass-header sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-blue-200">R</div>
+                <span class="text-xl font-extrabold tracking-tight text-slate-900">Research<span class="text-blue-600">Cohort</span></span>
+            </div>
+            
+            <nav class="hidden lg:flex items-center space-x-10">
+                <a href="#visualizer" class="text-sm font-bold text-slate-600 hover:text-blue-600 transition-colors uppercase tracking-wider">OS Visualizer</a>
+                <a href="#capabilities" class="text-sm font-bold text-slate-600 hover:text-blue-600 transition-colors uppercase tracking-wider">System Features</a>
+                <a href="#roadmap" class="text-sm font-bold text-slate-600 hover:text-blue-600 transition-colors uppercase tracking-wider">The Cycle</a>
+                <a href="#apply" class="text-sm font-bold text-slate-600 hover:text-blue-600 transition-colors uppercase tracking-wider">Gate</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <a href="#apply" class="px-6 py-3 bg-slate-950 text-white text-xs font-black rounded-xl hover:bg-blue-600 transition-all active:scale-95 shadow-xl shadow-slate-200 uppercase tracking-widest">
+                    Apply Now
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative pt-24 pb-12 overflow-hidden">
+            <div class="container mx-auto px-6">
+                <div class="max-w-4xl mx-auto text-center">
+                    <div class="inline-flex items-center space-x-2 bg-blue-50 px-4 py-2 rounded-full border border-blue-100 mb-8 animate-bounce">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        <span class="text-[10px] font-black text-blue-700 uppercase tracking-widest">Cohort 04 Now In-Gate</span>
+                    </div>
+                    <h1 class="text-6xl lg:text-8xl font-black text-slate-900 leading-[0.95] mb-8 tracking-tighter">
+                        Research is an <br/>
+                        <span class="text-blue-600 relative">
+                            Operation.
+                            <svg class="absolute -bottom-2 left-0 w-full" height="8" viewBox="0 0 100 8" preserveAspectRatio="none"><path d="M0 7C30 7 70 1 100 1" stroke="#2563eb" stroke-width="2" fill="none"/></svg>
+                        </span>
+                    </h1>
+                    <p class="text-lg lg:text-2xl text-slate-500 mb-12 bn-text leading-relaxed max-w-2xl mx-auto font-medium">
+                        একাডেমিক রিসার্চের জন্য আমরা তৈরি করেছি বিশ্বের প্রথম 
+                        <span class="text-slate-900 font-bold underline decoration-blue-200 underline-offset-4">Institutional Research OS</span>। 
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20">
+                        <a href="#apply" class="w-full sm:w-auto px-10 py-5 bg-blue-600 text-white font-black rounded-2xl shadow-2xl shadow-blue-200 hover:bg-blue-700 transition-all hover:-translate-y-1 uppercase tracking-widest text-sm">
+                            Initiate Enrollment
+                        </a>
+                        <a href="#visualizer" class="w-full sm:w-auto px-10 py-5 bg-white border border-slate-200 text-slate-800 font-black rounded-2xl hover:bg-slate-50 transition-all uppercase tracking-widest text-sm">
+                            System Preview
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Trusted By Marquee -->
+                <div class="max-w-5xl mx-auto pt-10 border-t border-slate-100">
+                    <p class="text-center text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8">Trusted by Researchers From</p>
+                    <div class="marquee-container overflow-hidden whitespace-nowrap py-4">
+                        <div class="inline-block animate-marquee space-x-12 opacity-40 hover:opacity-100 transition-opacity">
+                            <span class="text-2xl font-black text-slate-900 grayscale">HARVARD UNIVERSITY</span>
+                            <span class="text-2xl font-black text-slate-900 grayscale">MIT</span>
+                            <span class="text-2xl font-black text-slate-900 grayscale">OXFORD RESEARCH</span>
+                            <span class="text-2xl font-black text-slate-900 grayscale">BUET LABS</span>
+                            <span class="text-2xl font-black text-slate-900 grayscale">DU POLICY HUB</span>
+                            <span class="text-2xl font-black text-slate-900 grayscale">STANFORD AI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Visualizer -->
+        <section id="visualizer" class="py-32 bg-slate-950 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/10 blur-[150px] -z-0"></div>
+            <div class="container mx-auto px-6 relative z-10">
+                <div class="flex flex-col lg:flex-row gap-20 items-center">
+                    <div class="lg:w-1/2 reveal">
+                        <span class="text-blue-400 font-black uppercase tracking-widest text-xs mb-4 block">Operation Kernel</span>
+                        <h2 class="text-4xl lg:text-6xl font-black mb-8 leading-tight">Live System <br/>Visualization.</h2>
+                        <p class="text-slate-400 bn-text mb-10 leading-relaxed max-w-lg font-medium">
+                            আমাদের অপারেটিং সিস্টেম আপনার রিসার্চ প্রসেসকে কীভাবে ভেরিফাই করে তা নিচে সিমুলেট করে দেখুন। প্রতিটি গেট পার হওয়া মানে আপনার পেপার পাবলিকেশনের আরও কাছে।
+                        </p>
+                        
+                        <div class="space-y-4 mb-10">
+                            <div class="p-5 bg-white/5 border border-white/10 rounded-2xl hover:border-blue-500/50 transition-all group">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Global Node Latency</span>
+                                    <span class="text-xs font-mono text-emerald-400">0.12ms</span>
+                                </div>
+                                <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                                    <div id="loading-bar" class="bg-blue-600 h-full w-[85%] transition-all duration-1000"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="startVisualizer()" class="group px-8 py-4 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-500 transition-all flex items-center space-x-3 shadow-2xl shadow-blue-900/40">
+                            <span>RUN CORE SIMULATION</span>
+                            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+
+                    <div class="lg:w-1/2 w-full reveal">
+                        <div class="terminal-window rounded-3xl overflow-hidden">
+                            <div class="p-4 bg-white/5 flex items-center justify-between border-b border-white/5">
+                                <div class="flex space-x-2">
+                                    <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Kernel_Active</span>
+                                </div>
+                            </div>
+                            <div id="terminal-content" class="p-8 h-[400px] font-mono text-xs text-blue-200 space-y-3 overflow-y-auto custom-scrollbar">
+                                <div class="text-slate-500">/root/research_os > init --system-check</div>
+                                <div class="text-slate-500">Checking environment variables... OK</div>
+                                <div class="text-blue-400 font-bold">> System ready. Awaiting research triggers.</div>
+                            </div>
+                            <div class="p-4 bg-white/5 border-t border-white/5 flex justify-between">
+                                <span id="progress-text" class="text-[10px] font-black text-blue-400 uppercase tracking-widest">SYSTEM IDLE - 0%</span>
+                                <span class="text-[10px] font-black text-slate-500 font-mono">NODE_OS_V4.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Steps Nodes -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-20">
+                    <div id="node-1" class="p-6 bg-white/5 border border-white/10 rounded-3xl text-center transition-all duration-500 relative overflow-hidden group">
+                        <div class="node-glow"></div>
+                        <div class="text-2xl font-black mb-1 text-slate-500 group-[.active]:text-white">01</div>
+                        <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest group-[.active]:text-blue-400">Ingestion</div>
+                    </div>
+                    <div id="node-2" class="p-6 bg-white/5 border border-white/10 rounded-3xl text-center transition-all duration-500 relative overflow-hidden group">
+                        <div class="node-glow"></div>
+                        <div class="text-2xl font-black mb-1 text-slate-500 group-[.active]:text-white">02</div>
+                        <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest group-[.active]:text-blue-400">Logic Check</div>
+                    </div>
+                    <div id="node-3" class="p-6 bg-white/5 border border-white/10 rounded-3xl text-center transition-all duration-500 relative overflow-hidden group">
+                        <div class="node-glow"></div>
+                        <div class="text-2xl font-black mb-1 text-slate-500 group-[.active]:text-white">03</div>
+                        <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest group-[.active]:text-blue-400">Method Sync</div>
+                    </div>
+                    <div id="node-4" class="p-6 bg-white/5 border border-white/10 rounded-3xl text-center transition-all duration-500 relative overflow-hidden group">
+                        <div class="node-glow"></div>
+                        <div class="text-2xl font-black mb-1 text-slate-500 group-[.active]:text-white">04</div>
+                        <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest group-[.active]:text-blue-400">Production</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OS Interface Preview Section (Inside the System) -->
+        <section class="py-32 bg-white relative overflow-hidden">
+            <div class="container mx-auto px-6">
+                <div class="flex flex-col lg:flex-row items-center gap-16">
+                    <div class="lg:w-2/5 reveal">
+                        <span class="section-tag mb-4 inline-block">OS Interface</span>
+                        <h2 class="text-4xl lg:text-5xl font-black text-slate-900 mb-6 leading-tight">Inside the <br/>Research OS.</h2>
+                        <p class="text-slate-500 bn-text mb-8 leading-relaxed">এটি কেবল একটি প্রোগ্রাম নয়, এটি আপনার গবেষণার ডিজিটাল সুপারভাইজার। ডাটা ভিউজুয়ালাইজেশন থেকে শুরু করে অটোমেটেড সাইটেশন ম্যাপিং—সবকিছুই এক ইন্টারফেসে।</p>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 text-xs font-bold">1</div>
+                                <span class="text-sm font-bold text-slate-700">Real-time Data Pulse Monitor</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                                <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600 text-xs font-bold">2</div>
+                                <span class="text-sm font-bold text-slate-700">Automated Literature Matrix</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:w-3/5 reveal">
+                        <div class="relative p-2 bg-slate-200 rounded-[2.5rem] shadow-2xl border border-slate-100 group">
+                            <div class="bg-slate-900 rounded-[2rem] overflow-hidden aspect-video relative">
+                                <!-- Mock UI Content -->
+                                <div class="absolute inset-0 p-6 flex flex-col">
+                                    <div class="flex justify-between items-center border-b border-white/10 pb-4 mb-6">
+                                        <div class="flex gap-4">
+                                            <div class="w-32 h-2 bg-white/20 rounded-full"></div>
+                                            <div class="w-20 h-2 bg-white/10 rounded-full"></div>
+                                        </div>
+                                        <div class="w-8 h-8 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div class="flex-1 grid grid-cols-3 gap-4">
+                                        <div class="col-span-2 bg-white/5 rounded-2xl p-4 flex flex-col justify-end">
+                                            <div class="flex items-end gap-1 h-32 mb-4">
+                                                <div class="flex-1 bg-blue-500/40 rounded-t-sm h-[60%] animate-pulse"></div>
+                                                <div class="flex-1 bg-blue-500/60 rounded-t-sm h-[85%] animate-pulse"></div>
+                                                <div class="flex-1 bg-blue-500/30 rounded-t-sm h-[45%] animate-pulse"></div>
+                                                <div class="flex-1 bg-blue-500/80 rounded-t-sm h-[95%] animate-pulse"></div>
+                                            </div>
+                                            <div class="h-4 w-1/2 bg-white/10 rounded-full mb-2"></div>
+                                            <div class="h-4 w-1/3 bg-white/5 rounded-full"></div>
+                                        </div>
+                                        <div class="flex flex-col gap-4">
+                                            <div class="flex-1 bg-white/5 rounded-2xl p-4">
+                                                <div class="w-8 h-8 rounded-full border-2 border-emerald-500/50 mb-3 flex items-center justify-center">
+                                                    <div class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></div>
+                                                </div>
+                                                <div class="h-3 w-full bg-white/10 rounded-full mb-2"></div>
+                                                <div class="h-3 w-3/4 bg-white/5 rounded-full"></div>
+                                            </div>
+                                            <div class="flex-1 bg-white/5 rounded-2xl p-4">
+                                                <div class="h-3 w-full bg-white/10 rounded-full mb-2"></div>
+                                                <div class="h-3 w-1/2 bg-white/5 rounded-full"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Overlay Reflection -->
+                                <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Capabilities -->
+        <section id="capabilities" class="py-32 bg-slate-50 border-y border-slate-100">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto mb-20 reveal">
+                    <span class="section-tag mb-4 inline-block">Architecture Specs</span>
+                    <h2 class="text-4xl lg:text-5xl font-black text-slate-900 mb-6">Built for Reliability.</h2>
+                    <p class="text-slate-500 bn-text leading-relaxed">রিসার্চ অপারেটিং সিস্টেমের কোর ফিচারগুলো যা আপনার গবেষণাকে প্রাতিষ্ঠানিক রূপ দেয়।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="p-10 rounded-[2.5rem] bg-white border border-slate-100 hover:border-blue-200 transition-all reveal group">
+                        <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white mb-8 shadow-lg shadow-blue-200 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-900 mb-4">Immutable Audit Trail</h4>
+                        <p class="text-sm text-slate-500 bn-text leading-relaxed">প্রতিটি ডেটা এন্ট্রি এবং লিটারেচার ম্যাট্রিক্সের পরিবর্তন টাইম-স্ট্যাম্প সহ ট্র্যাক করা হয়, যা গবেষণার স্বচ্ছতা নিশ্চিত করে।</p>
+                    </div>
+
+                    <div class="p-10 rounded-[2.5rem] bg-white border border-slate-100 hover:border-blue-200 transition-all reveal group">
+                        <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center text-white mb-8 shadow-lg shadow-slate-200 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-900 mb-4">Version Control Sync</h4>
+                        <p class="text-sm text-slate-500 bn-text leading-relaxed">ম্যানুস্ক্রিপ্টের বিভিন্ন ভার্সন অটোমেটিক ব্যাকআপ থাকে। যেকোনো সময় পূর্ববর্তী স্টেপে ফিরে যাওয়ার সুবিধা রয়েছে।</p>
+                    </div>
+
+                    <div class="p-10 rounded-[2.5rem] bg-white border border-slate-100 hover:border-blue-200 transition-all reveal group">
+                        <div class="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center text-white mb-8 shadow-lg shadow-emerald-200 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-900 mb-4">Peer-Supervisor Node</h4>
+                        <p class="text-sm text-slate-500 bn-text leading-relaxed">সুপারভাইজার সরাসরি সিস্টেমে ফিডব্যাক দিতে পারেন, যা সরাসরি ম্যানুস্ক্রিপ্ট এডিটিং এর সাথে সিঙ্ক হয়।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-24 bg-white border-b border-slate-100">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center reveal">
+                    <div>
+                        <div class="text-6xl font-black text-slate-900 mb-2 tracking-tighter counter" data-target="400">0</div>
+                        <p class="text-xs font-black text-blue-600 uppercase tracking-widest">Active Researchers</p>
+                    </div>
+                    <div>
+                        <div class="text-6xl font-black text-slate-900 mb-2 tracking-tighter counter" data-target="150">0</div>
+                        <p class="text-xs font-black text-blue-600 uppercase tracking-widest">Verified Manuscripts</p>
+                    </div>
+                    <div>
+                        <div class="text-6xl font-black text-slate-900 mb-2 tracking-tighter counter" data-target="52">0</div>
+                        <p class="text-xs font-black text-blue-600 uppercase tracking-widest">Top-Tier Journals</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Research Domains Interactive Grid -->
+        <section id="domains" class="py-32 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto mb-20 reveal">
+                    <span class="section-tag mb-4 inline-block">Institutional Focus</span>
+                    <h2 class="text-4xl lg:text-5xl font-black text-slate-900 mb-6">Expertise Clusters.</h2>
+                    <p class="text-slate-500 bn-text leading-relaxed">আমরা নির্দিষ্ট ডোমেইনে গবেষণার মেথডোলজিকে প্রাতিষ্ঠানিক রূপ দিই। বিস্তারিত দেখতে কার্ডের ওপর মাউস রাখুন।</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+                    <!-- STEM Card -->
+                    <div class="expertise-card group">
+                        <div class="expertise-card-inner">
+                            <div class="expertise-card-front">
+                                <div class="text-4xl mb-6 transition-transform group-hover:scale-110">🔬</div>
+                                <h5 class="font-black text-slate-900 mb-2 text-xl">STEM & Tech</h5>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">Computational Science</p>
+                            </div>
+                            <div class="expertise-card-back shadow-xl">
+                                <h6 class="font-black text-blue-600 mb-4 text-xs uppercase tracking-widest">Research Tracks</h6>
+                                <ul class="text-[11px] text-slate-600 font-bold space-y-3 bn-text text-center">
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> AI Ethics & Logic</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Quantum Computing</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Sustainable Engineering</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Public Policy Card -->
+                    <div class="expertise-card group">
+                        <div class="expertise-card-inner">
+                            <div class="expertise-card-front">
+                                <div class="text-4xl mb-6 transition-transform group-hover:scale-110">⚖️</div>
+                                <h5 class="font-black text-slate-900 mb-2 text-xl">Public Policy</h5>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">Social Governance</p>
+                            </div>
+                            <div class="expertise-card-back shadow-xl">
+                                <h6 class="font-black text-emerald-600 mb-4 text-xs uppercase tracking-widest">Research Tracks</h6>
+                                <ul class="text-[11px] text-slate-600 font-bold space-y-3 bn-text text-center">
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Digital Governance</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Economic Resilience</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Urban Planning</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Humanities Card -->
+                    <div class="expertise-card group">
+                        <div class="expertise-card-inner">
+                            <div class="expertise-card-front">
+                                <div class="text-4xl mb-6 transition-transform group-hover:scale-110">📜</div>
+                                <h5 class="font-black text-slate-900 mb-2 text-xl">Humanities</h5>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">Theoretical Arts</p>
+                            </div>
+                            <div class="expertise-card-back shadow-xl">
+                                <h6 class="font-black text-amber-600 mb-4 text-xs uppercase tracking-widest">Research Tracks</h6>
+                                <ul class="text-[11px] text-slate-600 font-bold space-y-3 bn-text text-center">
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Digital Linguistics</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Post-Colonial Theory</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Cultural Analytics</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Public Health Card -->
+                    <div class="expertise-card group">
+                        <div class="expertise-card-inner">
+                            <div class="expertise-card-front">
+                                <div class="text-4xl mb-6 transition-transform group-hover:scale-110">🩺</div>
+                                <h5 class="font-black text-slate-900 mb-2 text-xl">Public Health</h5>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">Global Health Policy</p>
+                            </div>
+                            <div class="expertise-card-back shadow-xl">
+                                <h6 class="font-black text-rose-600 mb-4 text-xs uppercase tracking-widest">Research Tracks</h6>
+                                <ul class="text-[11px] text-slate-600 font-bold space-y-3 bn-text text-center">
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Epidemiology Stats</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Mental Health Systems</li>
+                                    <li class="flex items-center justify-center gap-2"><span>•</span> Community Well-being</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Roadmap / Timeline -->
+        <section id="roadmap" class="py-32 bg-slate-50 border-y border-slate-100">
+            <div class="container mx-auto px-6">
+                <div class="max-w-3xl mx-auto text-center mb-20 reveal">
+                    <span class="section-tag mb-4 inline-block">14-Week Strategic Cycle</span>
+                    <h2 class="text-4xl lg:text-5xl font-black text-slate-900 mb-6">Program Roadmap.</h2>
+                    <p class="text-slate-500 bn-text leading-relaxed max-w-xl mx-auto">রিসার্চ কোহোর্ট একটি পদ্ধতিগত এবং নিবিড় গবেষণা কার্যক্রম। পূর্ণাঙ্গ ম্যানুস্ক্রিপ্ট তৈরির প্রতিটি ধাপের বিস্তারিত পরিকল্পনা নিচে দেওয়া হলো।</p>
+                </div>
+
+                <div class="max-w-5xl mx-auto relative reveal">
+                    <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-slate-200 -translate-x-1/2 hidden md:block"></div>
+                    <div class="space-y-24">
+                        <div class="relative flex flex-col md:flex-row items-center gap-12">
+                            <div class="md:w-1/2 md:text-right order-2 md:order-1">
+                                <span class="text-blue-600 text-xs font-black uppercase tracking-widest mb-2 block">Weeks 1-2: Foundation</span>
+                                <h4 class="text-2xl font-black text-slate-900 mb-3">Problem Space & Hypothesis</h4>
+                                <p class="text-sm text-slate-500 bn-text leading-relaxed">রিসার্চ গ্যাপ বিশ্লেষণ করে একটি সুনির্দিষ্ট এবং গুরুত্বপূর্ণ রিসার্চ প্রশ্ন নির্ধারণ করা। হাইপোথিসিস গঠন এবং স্টাডি ভেরিয়েবলগুলো ডিফাইন করা।</p>
+                            </div>
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl rotate-45 border-4 border-white shadow-xl flex items-center justify-center text-white font-bold relative z-10 order-1 md:order-2">
+                                <span class="-rotate-45">01</span>
+                            </div>
+                            <div class="md:w-1/2 order-3"></div>
+                        </div>
+
+                        <div class="relative flex flex-col md:flex-row items-center gap-12">
+                            <div class="md:w-1/2 order-1"></div>
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl rotate-45 border-4 border-white shadow-xl flex items-center justify-center text-white font-bold relative z-10 order-2">
+                                <span class="-rotate-45">02</span>
+                            </div>
+                            <div class="md:w-1/2 order-3">
+                                <span class="text-blue-600 text-xs font-black uppercase tracking-widest mb-2 block">Weeks 3-4: Literature Matrix</span>
+                                <h4 class="text-2xl font-black text-slate-900 mb-3">Theoretical Framework</h4>
+                                <p class="text-sm text-slate-500 bn-text leading-relaxed">সিস্টেমেটিক লিটারেচার রিভিউ এবং একটি শক্তিশালী থিওরেটিক্যাল ফ্রেমওয়ার্ক ডেভেলপ করা। লিটারেচার ম্যাট্রিক্সের মাধ্যমে বর্তমান নলেজ গ্যাপ চিহ্নিতকরণ।</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex flex-col md:flex-row items-center gap-12">
+                            <div class="md:w-1/2 md:text-right order-2 md:order-1">
+                                <span class="text-blue-600 text-xs font-black uppercase tracking-widest mb-2 block">Weeks 5-8: Methodology</span>
+                                <h4 class="text-2xl font-black text-slate-900 mb-3">OS Implementation</h4>
+                                <p class="text-sm text-slate-500 bn-text leading-relaxed">রিসার্চ অপারেটিং সিস্টেমের মাধ্যমে ডাটা কালেকশন, ক্লিনিং এবং স্ট্যাটিস্টিক্যাল অ্যানালাইসিস সম্পন্ন করা। মেথডোলজিক্যাল ভ্যালিডিটি এবং ইথিকস চেক।</p>
+                            </div>
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl rotate-45 border-4 border-white shadow-xl flex items-center justify-center text-white font-bold relative z-10 order-1 md:order-2">
+                                <span class="-rotate-45">03</span>
+                            </div>
+                            <div class="md:w-1/2 order-3"></div>
+                        </div>
+
+                        <div class="relative flex flex-col md:flex-row items-center gap-12">
+                            <div class="md:w-1/2 order-1"></div>
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl rotate-45 border-4 border-white shadow-xl flex items-center justify-center text-white font-bold relative z-10 order-2">
+                                <span class="-rotate-45">04</span>
+                            </div>
+                            <div class="md:w-1/2 order-3">
+                                <span class="text-blue-600 text-xs font-black uppercase tracking-widest mb-2 block">Weeks 9-11: Manuscript</span>
+                                <h4 class="text-2xl font-black text-slate-900 mb-3">Synthesis & Auditing</h4>
+                                <p class="text-sm text-slate-500 bn-text leading-relaxed">রিসার্চ পেপারের ফার্স্ট ড্রাফট তৈরি করা। ইন্টারনাল অডিটিং এবং সুপারভাইজরি ফিডব্যাক মেকানিজমের মাধ্যমে ড্রাফট রিফাইনমেন্ট।</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex flex-col md:flex-row items-center gap-12">
+                            <div class="md:w-1/2 md:text-right order-2 md:order-1">
+                                <span class="text-blue-600 text-xs font-black uppercase tracking-widest mb-2 block">Weeks 12-14: Production</span>
+                                <h4 class="text-2xl font-black text-slate-900 mb-3">Journal Readiness</h4>
+                                <p class="text-sm text-slate-500 bn-text leading-relaxed">ম্যানুস্ক্রিপ্ট ফাইনাল পলিশিং এবং জার্নাল স্পেসিফিক ফরম্যাটিং সম্পন্ন করা। সাবমিশন প্রোটোকল অনুসরণ করে প্রোডাকশন ফেজ সম্পন্ন করা।</p>
+                            </div>
+                            <div class="w-14 h-14 bg-blue-600 rounded-2xl rotate-45 border-4 border-white shadow-xl flex items-center justify-center text-white font-bold relative z-10 order-1 md:order-2">
+                                <span class="-rotate-45">05</span>
+                            </div>
+                            <div class="md:w-1/2 order-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Verified Manuscript Library -->
+        <section class="py-32 bg-white overflow-hidden">
+            <div class="container mx-auto px-6">
+                <div class="flex flex-col md:flex-row items-end justify-between mb-16 gap-8 reveal">
+                    <div class="max-w-xl">
+                        <span class="section-tag mb-4 inline-block">Public Registry</span>
+                        <h2 class="text-4xl lg:text-5xl font-black text-slate-900 leading-tight">Research <br/>Repository.</h2>
+                    </div>
+                    <p class="text-slate-400 text-sm font-bold bn-text max-w-xs">সিস্টেমের মাধ্যমে ভেরিফাইড হওয়া সর্বশেষ কিছু পেপারের সামারি এখানে দেওয়া হলো।</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 reveal">
+                    <div class="p-8 border border-slate-100 rounded-[2.5rem] bg-slate-50/50 hover:bg-white hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="px-3 py-1 bg-emerald-100 text-emerald-600 text-[9px] font-black rounded-full uppercase tracking-widest">Verified 04/24</span>
+                            <div class="text-slate-200 group-hover:text-blue-500 transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                        </div>
+                        <h5 class="font-black text-slate-900 mb-4 leading-snug">Impact of Digital Governance on Social Equity in Dhaka.</h5>
+                        <p class="text-xs text-slate-500 bn-text mb-6">একটি কমপ্রিহেনসিভ স্টাডি যা ঢাকার লোকাল গভর্ন্যান্সে ডিজিটাল টুলসের প্রভাব বিশ্লেষণ করে।</p>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-200 rounded-full"></div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registry_ID: #4012</span>
+                        </div>
+                    </div>
+                    <div class="p-8 border border-slate-100 rounded-[2.5rem] bg-slate-50/50 hover:bg-white hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="px-3 py-1 bg-blue-100 text-blue-600 text-[9px] font-black rounded-full uppercase tracking-widest">Verified 03/24</span>
+                            <div class="text-slate-200 group-hover:text-blue-500 transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                        </div>
+                        <h5 class="font-black text-slate-900 mb-4 leading-snug">AI-driven Methodology for Mental Health Triage.</h5>
+                        <p class="text-xs text-slate-500 bn-text mb-6">আর্টিফিশিয়াল ইন্টেলিজেন্স ব্যবহার করে মানসিক স্বাস্থ্য সেবায় নতুন মেথডোলজিক্যাল ফ্রেমওয়ার্ক।</p>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-200 rounded-full"></div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registry_ID: #3988</span>
+                        </div>
+                    </div>
+                    <div class="p-8 border border-slate-100 rounded-[2.5rem] bg-slate-50/50 hover:bg-white hover:shadow-xl transition-all group">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="px-3 py-1 bg-amber-100 text-amber-600 text-[9px] font-black rounded-full uppercase tracking-widest">Verified 02/24</span>
+                            <div class="text-slate-200 group-hover:text-blue-500 transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                        </div>
+                        <h5 class="font-black text-slate-900 mb-4 leading-snug">Sustainable Urban Planning: A 20-Year Retrospective.</h5>
+                        <p class="text-xs text-slate-500 bn-text mb-6">বিগত ২০ বছরের আরবান প্ল্যানিং ডেটা বিশ্লেষণ করে ভবিষ্যৎ সাসটেইনেবিলিটি মডেল।</p>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-200 rounded-full"></div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registry_ID: #3942</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Testimonials -->
+        <section class="py-32 bg-slate-50 border-y border-slate-100 overflow-hidden">
+            <div class="container mx-auto px-6">
+                <div class="flex flex-col md:flex-row items-end justify-between mb-16 gap-8 reveal">
+                    <div class="max-w-xl">
+                        <span class="section-tag mb-4 inline-block">Registry Feedback</span>
+                        <h2 class="text-4xl lg:text-5xl font-black text-slate-900 leading-tight">Voices of the <br/>Cohort Alumni.</h2>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 reveal">
+                    <div class="p-12 bg-white rounded-[3rem] border border-slate-100 relative">
+                        <div class="text-6xl text-blue-200 absolute top-8 right-12 font-serif opacity-50">“</div>
+                        <p class="text-lg font-medium text-slate-700 bn-text mb-8 relative z-10 leading-relaxed">
+                            "Research OS-এর মাধ্যমে আমি আমার গবেষণার মেথডোলজিকে এক নতুন উচ্চতায় নিয়ে যেতে পেরেছি। প্রতিটি ড্রাফট অডিট করার সিস্টেমটি অসাধারণ।"
+                        </p>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-slate-200 rounded-full"></div>
+                            <div>
+                                <h6 class="font-black text-slate-900 text-sm">Dr. Ariful Islam</h6>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Post-Doc Fellow</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-12 bg-white rounded-[3rem] border border-slate-100 relative">
+                        <div class="text-6xl text-blue-200 absolute top-8 right-12 font-serif opacity-50">“</div>
+                        <p class="text-lg font-medium text-slate-700 bn-text mb-8 relative z-10 leading-relaxed">
+                            "১৪ সপ্তাহের এই ইনটেন্স সাইকেলটি আমার একাডেমিক ক্যারিয়ারের জন্য টার্নিং পয়েন্ট ছিল। জার্নাল রিজেকশন রেট এখন অনেক কম।"
+                        </p>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-slate-200 rounded-full"></div>
+                            <div>
+                                <h6 class="font-black text-slate-900 text-sm">Sultana Razia</h6>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Public Policy Researcher</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Institutional FAQ Section -->
+        <section id="faq" class="py-32 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-16 reveal">
+                        <span class="section-tag mb-4 inline-block">Support Desk</span>
+                        <h2 class="text-4xl font-black text-slate-900 mb-6">Clarifications.</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="faq-item bg-white px-8 rounded-3xl border border-slate-100 reveal">
+                            <button class="w-full py-8 flex justify-between items-center text-left" onclick="toggleFaq(this)">
+                                <span class="font-bold text-slate-900">রিসার্চ অপারেটিং সিস্টেম কি সবাই ব্যবহার করতে পারে?</span>
+                                <svg class="faq-icon w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="faq-content text-slate-500 text-sm bn-text leading-relaxed">
+                                না, শুধুমাত্র রিসার্চ কোহোর্টের রেজিস্টার্ড মেম্বাররাই তাদের প্রজেক্ট পিরিয়ডে এই ওএস অ্যাক্সেস করতে পারবেন। এটি প্রতিটি ইউজারের প্রজেক্টের সাথে কাস্টমাইজ করা থাকে।
+                            </div>
+                        </div>
+
+                        <div class="faq-item bg-white px-8 rounded-3xl border border-slate-100 reveal">
+                            <button class="w-full py-8 flex justify-between items-center text-left" onclick="toggleFaq(this)">
+                                <span class="font-bold text-slate-900">ম্যানুস্ক্রিপ্ট পাবলিকেশনের গ্যারান্টি কি দেওয়া হয়?</span>
+                                <svg class="faq-icon w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="faq-content text-slate-500 text-sm bn-text leading-relaxed">
+                                আমরা একটি হাই-কোয়ালিটি জার্নাল-রেডি ম্যানুস্ক্রিপ্ট তৈরির মেথডোলজি প্রদান করি। পাবলিকেশন জার্নালের এডিটোরিয়াল সিদ্ধান্তের ওপর নির্ভর করে, তবে আমাদের সিস্টেম রিজেকশন রেট অনেক কমিয়ে আনে।
+                            </div>
+                        </div>
+
+                        <div class="faq-item bg-white px-8 rounded-3xl border border-slate-100 reveal">
+                            <button class="w-full py-8 flex justify-between items-center text-left" onclick="toggleFaq(this)">
+                                <span class="font-bold text-slate-900">ইন্সটিটিউশনাল ইমেইল ছাড়া কি আবেদন করা সম্ভব?</span>
+                                <svg class="faq-icon w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="faq-content text-slate-500 text-sm bn-text leading-relaxed">
+                                বিশেষ ক্ষেত্রে আমাদের সিলেকশন কমিটি পার্সোনাল ইমেইল বিবেচনা করতে পারে, তবে আবেদনকারীর একাডেমিক ব্যাকগ্রাউন্ড ভেরিফিকেশন তখন আরও নিবিড়ভাবে করা হয়।
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Professional Application Section -->
+        <section id="apply" class="py-32 bg-slate-950 text-white relative">
+            <div class="container mx-auto px-6">
+                <div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-20 items-center">
+                    <div class="lg:w-1/2 reveal">
+                        <div class="inline-block p-4 bg-blue-600/10 rounded-2xl border border-blue-500/20 mb-8 float-anim">
+                            <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </div>
+                        <h2 class="text-5xl font-black mb-8 leading-tight">Enrollment <br/><span class="text-blue-500 italic underline decoration-blue-800 underline-offset-8">Protocol.</span></h2>
+                        <p class="text-slate-400 bn-text mb-10 leading-relaxed font-medium">
+                            আগ্রহী গবেষকগণ সরাসরি এই পোর্টালের মাধ্যমে আবেদন করতে পারবেন। আমাদের সিলেকশন কমিটি প্রতিটি প্রোফাইল নিবিড়ভাবে পর্যালোচনা করে থাকে। আবেদনপত্র যাচাই-বাছাইয়ের পর নির্বাচন প্রক্রিয়ার পরবর্তী ধাপগুলো ইমেইল মারফত জানানো হবে।
+                        </p>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="p-6 bg-white/5 rounded-3xl border border-white/10">
+                                <div class="text-3xl font-black text-white mb-1">Gate</div>
+                                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-tight">Screening Protocol Active</p>
+                            </div>
+                            <div class="p-6 bg-white/5 rounded-3xl border border-white/10">
+                                <div class="text-3xl font-black text-white mb-1">Sync</div>
+                                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-tight">Registry Verification</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:w-1/2 w-full reveal">
+                        <div class="bg-white rounded-[2.5rem] p-12 text-slate-900 shadow-2xl relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 -mr-16 -mt-16 rounded-full"></div>
+                            <form class="space-y-6 relative z-10" onsubmit="handleForm(event)">
+                                <div class="space-y-4">
+                                    <input required type="text" placeholder="Full Name" class="w-full px-6 py-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-600 focus:outline-none transition-all font-bold text-sm" />
+                                    <input required type="email" placeholder="Institutional Email" class="w-full px-6 py-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-600 focus:outline-none transition-all font-bold text-sm" />
+                                    <textarea required placeholder="Outline your primary research interest..." class="w-full px-6 py-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-blue-600 focus:outline-none transition-all h-32 resize-none font-bold text-sm"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-6 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 shadow-2xl shadow-blue-100 transition-all active:scale-95 uppercase tracking-[0.2em] text-xs">
+                                    Submit Inquiry
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-20 bg-white border-t border-slate-100">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-12">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-slate-950 rounded-lg flex items-center justify-center text-white font-bold">R</div>
+                        <span class="font-black text-slate-900 text-xl tracking-tighter">Research Cohort</span>
+                    </div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Built for the next generation of scientists.</p>
+                </div>
+                
+                <div class="flex gap-12 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <a href="#" class="hover:text-blue-600 transition-colors">OS Docs</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Methodology</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Privacy</a>
+                </div>
+            </div>
+            <div class="mt-20 pt-8 border-t border-slate-50 text-center">
+                <p class="text-[9px] font-bold text-slate-300 uppercase tracking-[0.5em]">Research Cohort Operating System © 2024</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Reveal Logic
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        
+        // CTA Visibility Logic
+        const ctaObserver = new IntersectionObserver((entries) => {
+            const floatingCta = document.getElementById('floating-cta');
+            if (entries[0].isIntersecting) {
+                floatingCta.classList.remove('visible');
+            } else {
+                floatingCta.classList.add('visible');
+            }
+        }, { threshold: 0.1 });
+        ctaObserver.observe(document.querySelector('header'));
+
+        // Stats Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const speed = target / 50;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + speed);
+                    setTimeout(updateCount, 20);
+                } else {
+                    counter.innerText = target + "+";
+                }
+            };
+            
+            const statObserver = new IntersectionObserver((entries) => {
+                if(entries[0].isIntersecting) updateCount();
+            }, {threshold: 1.0});
+            statObserver.observe(counter);
+        });
+
+        function toggleFaq(btn) {
+            const item = btn.parentElement;
+            const wasActive = item.classList.contains('active');
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+            if (!wasActive) item.classList.add('active');
+        }
+
+        let isSimulating = false;
+        const simulationLogs = [
+            "Initing secure ingestion pipeline...",
+            "Accessing Global Matrix database...",
+            "Gate 01 passed: Domain valid.",
+            "Cross-referencing methodology variables...",
+            "Running Logic Kernel 4.0...",
+            "Gate 02 passed: No contradictions.",
+            "Syncing with peer-review nodes...",
+            "Applying Supervisor Layer protocol...",
+            "Gate 03 passed: Sync success.",
+            "Initiating final manuscript compiler...",
+            "Formatting LaTeX & BibTeX headers...",
+            "Process completed. ZIP ready for Journal."
+        ];
+
+        function addLog(msg, color = "text-blue-300") {
+            const terminal = document.getElementById('terminal-content');
+            const logEntry = document.createElement('div');
+            logEntry.className = `animate-in fade-in slide-in-from-bottom-1 ${color}`;
+            logEntry.innerHTML = `<span class="opacity-50 font-bold">></span> ${msg}`;
+            terminal.appendChild(logEntry);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        async function startVisualizer() {
+            if (isSimulating) return;
+            isSimulating = true;
+            document.querySelectorAll('.node-glow').forEach(g => g.parentNode.classList.remove('active'));
+            document.getElementById('terminal-content').innerHTML = '<div class="text-slate-500">> Initiating kernel restart...</div>';
+            document.getElementById('progress-text').innerText = 'CORE RESTART - 0%';
+
+            for(let i = 1; i <= 4; i++) {
+                const node = document.getElementById(`node-${i}`);
+                node.classList.add('active');
+                addLog(simulationLogs[(i-1)*3]);
+                await new Promise(r => setTimeout(r, 700));
+                addLog(simulationLogs[(i-1)*3 + 1]);
+                await new Promise(r => setTimeout(r, 600));
+                addLog(simulationLogs[(i-1)*3 + 2], "text-emerald-400 font-black");
+                document.getElementById('progress-text').innerText = `EXECUTING PHASE 0${i} - ${i * 25}%`;
+                await new Promise(r => setTimeout(r, 1000));
+            }
+
+            addLog("KERNEL IDLE. READY FOR NEW INQUIRY.", "text-white font-black");
+            document.getElementById('progress-text').innerText = "SYSTEM IDLE - 100%";
+            isSimulating = false;
+        }
+
+        function handleForm(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerText = "PROCESSING...";
+            btn.disabled = true;
+            setTimeout(() => {
+                showToast("Inquiry logged. Awaiting candidate review.");
+                btn.innerText = "Submit Inquiry";
+                btn.disabled = false;
+                e.target.reset();
+            }, 1800);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        const marquee = document.querySelector('.animate-marquee');
+        if (marquee) {
+            const clone = marquee.cloneNode(true);
+            marquee.parentNode.appendChild(clone);
+        }
+    </script>
+
+    <style>
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { display: inline-block; animation: marquee 30s linear infinite; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</body>
+</html>

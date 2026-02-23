@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Institutional Fellowship Offer - Research OS</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            color: #1a202c;
+            line-height: 1.4;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 0;
+        }
+        /* Institutional Branding Colors */
+        .top-stripe {
+            background: linear-gradient(to right, #0a2540, #635bff);
+            height: 12px;
+            width: 100%;
+        }
+        .page-container {
+            padding: 1.2cm 1.8cm;
+            position: relative;
+        }
+        .header {
+            margin-bottom: 30px;
+            border-bottom: 1.5pt solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+        .logo-box {
+            float: left;
+            width: 60%;
+        }
+        .registry-box {
+            float: right;
+            width: 40%;
+            text-align: right;
+            font-family: Arial, sans-serif;
+            font-size: 7.5pt;
+            color: #718096;
+            line-height: 1.2;
+        }
+        .logo-text {
+            font-size: 20pt;
+            font-weight: 900;
+            color: #0a2540;
+            letter-spacing: -0.5px;
+        }
+        .logo-text span { color: #635bff; }
+        
+        .doc-title {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 13pt;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 20px 0;
+            background-color: #f8fafc;
+            padding: 8px;
+        }
+
+        .meta-table {
+            width: 100%;
+            font-family: Arial, sans-serif;
+            font-size: 8.5pt;
+            margin-bottom: 25px;
+        }
+        
+        .salutation {
+            font-weight: bold;
+            font-size: 11.5pt;
+            margin-bottom: 12px;
+        }
+
+        .content-section {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        /* Information Blocks */
+        .info-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .info-grid td {
+            padding: 8px 10px;
+            border: 0.5pt solid #edf2f7;
+            vertical-align: top;
+        }
+        .label-cell {
+            background-color: #f7fafc;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            font-size: 8pt;
+            color: #4a5568;
+            width: 30%;
+            text-transform: uppercase;
+        }
+
+        .pillar-box {
+            border-left: 3pt solid #635bff;
+            background-color: #f0f7ff;
+            padding: 12px;
+            margin: 15px 0;
+        }
+
+        .integrity-protocol {
+            border: 1pt dashed #feb2b2;
+            background-color: #fff5f5;
+            padding: 12px;
+            margin: 15px 0;
+        }
+        .integrity-protocol b { color: #c53030; font-size: 9pt; text-transform: uppercase; }
+
+        /* Footer & Signature */
+        .signature-section {
+            margin-top: 40px;
+        }
+        .sig-line {
+            width: 180px;
+            border-bottom: 1pt solid #2d3748;
+            margin-bottom: 5px;
+        }
+        .footer {
+            position: fixed;
+            bottom: 25px;
+            left: 1.8cm;
+            right: 1.8cm;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 7pt;
+            color: #a0aec0;
+            border-top: 0.5pt solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 35%;
+            left: 15%;
+            font-size: 90pt;
+            color: rgba(240, 244, 248, 0.6);
+            transform: rotate(-45deg);
+            z-index: -100;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-stripe"></div>
+    <div class="watermark">ADMISSION</div>
+
+    <div class="page-container">
+        <!-- Official Header -->
+        <div class="header">
+            <div class="logo-box">
+                <div class="logo-text">RESEARCH<span>OS</span></div>
+                <div style="font-family: Arial, sans-serif; font-size: 7.5pt; color: #2d3748; font-weight: bold; margin-top: 2px;">
+                    GLOBAL ACADEMY FOR SYSTEMATIC SCHOLARSHIP
+                </div>
+            </div>
+            <div class="registry-box">
+                Registry Ref: <b>ROS/FEL-{{ date|date:"Y" }}/{{ app.id|stringformat:"04d" }}</b><br/>
+                Issued: {{ date|date:"F d, Y" }}<br/>
+                Verification ID: {{ app.uuid|slice:":12"|upper }}
+            </div>
+        </div>
+
+        <div class="doc-title">Certificate of Fellowship Admission</div>
+
+        <div class="salutation">
+            Dear {{ app.full_name }},
+        </div>
+
+        <div class="content-section">
+            <p>
+                We are pleased to inform you that following a comprehensive evaluation of your academic profile and research methodology proposal, you have been selected for the <strong>Research OS Fellowship Program (Cohort 2026)</strong>. This offer recognizes your readiness to engage in high-impact supervised research.
+            </p>
+
+            <div class="pillar-box">
+                <div style="font-family: Arial, sans-serif; font-weight: bold; font-size: 8.5pt; color: #2b6cb0; margin-bottom: 5px;">RESEARCH DOMAIN ASSIGNMENT</div>
+                <p style="margin: 0; font-size: 9.5pt;">
+                    <b>Assigned Cluster:</b> {{ app.research_theme }}<br/>
+                    <b>Proposed Question:</b> <i>"{{ app.proposed_question }}"</i>
+                </p>
+            </div>
+        </div>
+
+        <h4 style="font-family: Arial; font-size: 9pt; text-transform: uppercase; color: #4a5568; margin-bottom: 10px; border-bottom: 1pt solid #edf2f7;">Fellowship Specifications</h4>
+        <table class="info-grid">
+            <tr>
+                <td class="label-cell">Fellowship Track</td>
+                <td><b>Advanced Supervised Cluster</b> (Tier II)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Duration</td>
+                <td>24 Weeks (Full Cycle: March – August 2026)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Supervision Mode</td>
+                <td>Assigned Lead Supervisor + Method Specialist Support</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Operational Assets</td>
+                <td>Unlimited Research OS Infrastructure & Repository Access</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Financial Status</td>
+                <td><b>Scholarship Applied: {{ app.scholarship_percentage|default:"0" }}%</b> (Tuition Grant)</td>
+            </tr>
+        </table>
+
+        <div class="integrity-protocol">
+            <b>Mandatory Academic Integrity Protocol</b>
+            <p style="margin: 5px 0 0; font-size: 8.5pt; color: #9b2c2c;">
+                Admission is contingent upon adherence to the ROS Ethical Code. This ecosystem strictly prohibits ghostwriting, data fabrication, and unauthorized AI abuse. Any violation results in immediate revocation of the fellowship and any pending credentials.
+            </p>
+        </div>
+
+        <div class="content-section">
+            <p>
+                To formally activate your fellowship and secure your placement in the designated cluster, you must complete the enrollment formalities through your <strong>Fellowship Console</strong> by <b>{{ deadline|date:"F d, Y" }}</b>. Failure to do so will result in the reallocation of this seat.
+            </p>
+        </div>
+
+        <!-- Signature Section -->
+        <div class="signature-section">
+            <table width="100%">
+                <tr>
+                    <td width="60%">
+                        <p style="margin-bottom: 40px;">On behalf of the Admissions Committee,</p>
+                        <div class="sig-line"></div>
+                        <b>Professor Sarah L. Richards</b><br/>
+                        <span style="font-size: 8pt; color: #718096;">Head of Global Academic Affairs, Research OS</span>
+                    </td>
+                    <td width="40%" align="right">
+                        <!-- Placeholder for QR Code / Seal -->
+                        <div style="width: 110px; height: 110px; border: 1.5pt solid #cbd5e0; text-align: center; background-color: #fcfcfc; border-radius: 8px;">
+                            <p style="font-size: 6pt; margin-top: 45px; color: #a0aec0; font-family: Arial;">ELECTRONIC<br/>VALIDATION SEAL</p>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        Research OS Institute • registry@researchos.com • Global Division<br/>
+        This document is valid only when verified via <u>researchos.com/verify/{{ app.uuid }}</u>
+    </div>
+</body>
+</html>

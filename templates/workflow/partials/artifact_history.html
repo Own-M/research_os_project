@@ -1,0 +1,46 @@
+<!-- চ্যাট বাবল: স্টুডেন্ট হলে ডান দিকে এবং সুপারভাইজার/স্পেশালিস্ট হলে বাম দিকে দেখাবে -->
+<div class="flex {% if comment.reviewer.role == 'STUDENT' %}justify-end{% else %}justify-start{% endif %} animate-in slide-in-from-bottom-2 duration-300 mb-2">
+    
+    <div class="max-w-[85%] md:max-w-[75%] shadow-sm transition-all hover:shadow-md 
+        {% if comment.reviewer.role == 'STUDENT' %}
+            bg-blue-600 text-white rounded-l-[1.5rem] rounded-tr-[1.5rem]
+        {% else %}
+            bg-white border border-slate-200 text-slate-800 rounded-r-[1.5rem] rounded-tl-[1.5rem]
+        {% endif %} p-4">
+        
+        <!-- প্রেরকের নাম এবং সময় -->
+        <div class="flex items-center space-x-2 mb-1.5">
+            <span class="text-[9px] font-black uppercase tracking-widest 
+                {% if comment.reviewer.role == 'STUDENT' %}text-blue-200{% else %}text-slate-400{% endif %}">
+                {% if comment.reviewer.role == 'STUDENT' %}You{% else %}{{ comment.reviewer.username }}{% endif %}
+            </span>
+            <span class="text-[8px] opacity-60 font-bold uppercase">
+                {{ comment.reviewed_at|date:"H:i" }}
+            </span>
+            
+            {% if comment.reviewer.role != 'STUDENT' %}
+                <span class="text-[8px] font-black bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-tighter">
+                    {{ comment.reviewer.role|replace:"_, " }}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- মেসেজ কন্টেন্ট -->
+        <p class="text-sm font-medium leading-relaxed break-words">
+            {{ comment.inline_comments }}
+        </p>
+
+        <!-- যদি এটি একটি অফিশিয়াল সিদ্ধান্ত (Verdict) হয় -->
+        {% if comment.verdict and comment.verdict != 'COMMENT_ONLY' %}
+        <div class="mt-3 pt-2 border-t {% if comment.reviewer.role == 'STUDENT' %}border-blue-500{% else %}border-slate-100{% endif %} flex items-center">
+            <div class="flex items-center space-x-1.5">
+                <div class="w-1.5 h-1.5 rounded-full {% if comment.verdict == 'APPROVED' %}bg-emerald-400{% else %}bg-amber-400{% endif %} animate-pulse"></div>
+                <span class="text-[9px] font-black uppercase tracking-wider 
+                    {% if comment.reviewer.role == 'STUDENT' %}text-white{% else %}text-slate-600{% endif %}">
+                    Official Verdict: {{ comment.verdict }}
+                </span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Console | Research OS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX for seamless interactions -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F172A', // Slate 900
+                        accent: '#3B82F6', // Blue 500
+                        success: '#16A34A',
+                        warning: '#D97706',
+                        danger: '#DC2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* HTMX Loading Indicator */
+        .htmx-indicator {
+            display: none;
+        }
+        .htmx-request .htmx-indicator {
+            display: flex;
+        }
+        /* Custom Scrollbar for sleek UI */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar: Supervisor Identity & Navigation -->
+    <aside class="w-72 bg-primary text-slate-400 flex flex-col hidden lg:flex border-r border-slate-800">
+        <div class="h-20 flex items-center px-8 border-b border-slate-800/50">
+            <i class="ph-fill ph-shield-check text-accent text-3xl mr-3"></i>
+            <span class="text-xl font-black text-white uppercase tracking-tighter">Review<span class="text-accent">Center</span></span>
+        </div>
+        
+        <nav class="flex-1 p-6 space-y-2">
+            <div class="text-[10px] font-bold text-slate-600 uppercase tracking-[0.2em] mb-4 px-2">Operations</div>
+            <a href="{% url 'workflow:supervisor_dashboard' %}" class="flex items-center px-4 py-3 bg-slate-800 text-white rounded-2xl font-bold shadow-lg transition-all">
+                <i class="ph ph-tray text-xl mr-3 text-accent"></i> Inbox Queue
+                <span class="ml-auto bg-danger text-white text-[10px] px-2 py-0.5 rounded-full font-black">
+                    {{ pending_reviews.count }}
+                </span>
+            </a>
+            <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all group">
+                <i class="ph ph-users-three text-xl mr-3 opacity-70 group-hover:opacity-100"></i> My Cluster (Alpha)
+            </a>
+            <a href="#" class="flex items-center px-4 py-3 hover:bg-slate-800 hover:text-white rounded-2xl transition-all group">
+                <i class="ph ph-chart-line-up text-xl mr-3 opacity-70 group-hover:opacity-100"></i> Analytics
+            </a>
+        </nav>
+
+        <div class="p-6 bg-slate-900/50 border-t border-slate-800">
+            <div class="flex items-center mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-accent/20 border border-accent/30 text-accent flex items-center justify-center font-black text-lg">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+                <div class="ml-3 truncate">
+                    <p class="text-sm font-bold text-white uppercase tracking-tight">{{ request.user.username }}</p>
+                    <p class="text-[10px] text-slate-500 font-medium uppercase tracking-widest">Lead Supervisor</p>
+                </div>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-3 border border-slate-700 text-xs font-bold text-slate-500 rounded-xl hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/20 transition-all uppercase tracking-widest">
+                    Exit Console
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Navigation Header -->
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40 shadow-sm">
+            <div class="flex items-center">
+                <h1 class="text-xl font-black text-slate-900 uppercase tracking-tighter">Evaluation Queue</h1>
+                <span class="ml-4 h-6 w-[1px] bg-slate-200"></span>
+                <div class="ml-4 flex items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <i class="ph ph-circle-dashed text-accent mr-1.5 animate-spin"></i>
+                    Live Feed Active
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="bg-slate-100 text-slate-600 px-4 py-1.5 rounded-full text-[10px] font-black border border-slate-200 uppercase tracking-widest">
+                    Cluster: Alpha-Batch 2026
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Area (Split Screen) -->
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- Left: Student Inbox Queue -->
+            <div class="w-full lg:w-[380px] border-r border-slate-200 overflow-y-auto p-6 space-y-4 bg-white/50 backdrop-blur-sm">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">Pending Review</h2>
+                    <span class="text-[10px] font-bold text-accent">{{ pending_reviews.count }} Submissions</span>
+                </div>
+
+                {% for sub in pending_reviews %}
+                <!-- Student Card: Clicking this triggers HTMX to load the right panel -->
+                <div hx-get="{% url 'workflow:htmx_load_review' sub.id %}" 
+                     hx-target="#review-panel-container"
+                     hx-indicator="#loading-spinner"
+                     class="p-5 bg-white border border-slate-200 rounded-[2rem] cursor-pointer hover:border-accent hover:shadow-xl hover:shadow-blue-500/5 transition-all group relative overflow-hidden">
+                    
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[9px] font-black text-accent bg-blue-50 px-2.5 py-1 rounded-full uppercase tracking-widest border border-blue-100/50">{{ sub.stage.name }}</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase">{{ sub.submitted_at|timesince }} ago</span>
+                    </div>
+                    
+                    <h3 class="font-black text-slate-900 group-hover:text-accent transition-colors uppercase tracking-tight">{{ sub.student.user.username }}</h3>
+                    <p class="text-xs text-slate-500 mt-1 flex items-center">
+                        <i class="ph ph-git-branch mr-1"></i> Version History: v{{ sub.version }}
+                    </p>
+
+                    <!-- Active Indicator Circle -->
+                    <div class="absolute right-4 bottom-5 w-2 h-2 bg-slate-200 rounded-full group-hover:bg-accent transition-colors"></div>
+                </div>
+                {% empty %}
+                <div class="text-center py-20 opacity-40">
+                    <i class="ph ph-tray text-5xl mb-4"></i>
+                    <p class="text-xs font-bold uppercase tracking-widest">Inbox is clear</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Right: Evaluation Engine (HTMX Load Target) -->
+            <div class="flex-1 bg-[#F8FAFC] overflow-y-auto p-8 lg:p-12 relative">
+                
+                <!-- Loading Indicator for HTMX -->
+                <div id="loading-spinner" class="htmx-indicator absolute inset-0 bg-white/60 backdrop-blur-sm z-50 flex items-center justify-center flex-col">
+                    <i class="ph ph-spinner-gap text-5xl text-accent animate-spin mb-4"></i>
+                    <p class="text-xs font-black text-slate-900 uppercase tracking-widest">Loading Evaluation Data...</p>
+                </div>
+
+                <div id="review-panel-container" class="h-full">
+                    <!-- Initial Placeholder State -->
+                    <div class="h-full flex flex-col items-center justify-center text-center max-w-sm mx-auto">
+                        <div class="w-24 h-24 bg-white rounded-[2rem] shadow-xl flex items-center justify-center mb-8 border border-slate-100">
+                            <i class="ph-fill ph-hand-pointing text-4xl text-slate-200"></i>
+                        </div>
+                        <h2 class="text-xl font-black text-slate-900 uppercase tracking-tighter mb-3">Ready to Evaluate?</h2>
+                        <p class="text-slate-400 text-sm leading-relaxed font-medium">
+                            Select a researcher from the queue to open their artifact. You will be able to review PDFs, assign rubric scores, and control the workflow gate.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Success Notification (HTMX Triggered) -->
+    <div id="verdict-toast" class="fixed bottom-10 right-10 z-[100] transform translate-y-20 opacity-0 transition-all duration-500">
+        <!-- Success Content will be injected here via HTMX swap if needed -->
+    </div>
+
+    <script>
+        // Custom logic to handle post-HTMX events (Optional)
+        document.body.addEventListener('htmx:afterOnLoad', function(evt) {
+            if (evt.detail.target.id === 'verdict-response') {
+                // If a verdict was submitted, maybe refresh the queue list
+                // htmx.trigger("#student-queue", "refreshQueue");
+            }
+        });
+    </script>
+
+</body>
+</html>
